@@ -7,11 +7,11 @@
         android:label="AS GAME BOOSTER"
         android:icon="@drawable/as_game_booster"
         android:roundIcon="@drawable/as_game_booster"
-        android:theme="@android:style/Theme.Material.NoActionBar"
-        android:supportsRtl="true">
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.Material.NoActionBar">
 
         <activity
-            android:name=".MainActivity"
+            android:name="com.as.gamebooster.MainActivity"
             android:exported="true">
 
             <intent-filter>
