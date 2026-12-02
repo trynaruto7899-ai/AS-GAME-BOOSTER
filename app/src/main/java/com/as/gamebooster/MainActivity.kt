@@ -1,3 +1,4 @@
+
 package com.`as`.gamebooster
 
 import android.app.Activity
@@ -136,9 +137,14 @@ class MainActivity : Activity() {
         }
         root.addView(overlay, FrameLayout.LayoutParams(-1, -1))
 
+        // Full-screen container
+        val screen = FrameLayout(this)
+
+        // Complete feature group
         val main = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(18, 25, 18, 18)
+            gravity = Gravity.CENTER
+            setPadding(18, 12, 18, 12)
         }
 
         val heading = TextView(this).apply {
@@ -159,32 +165,27 @@ class MainActivity : Activity() {
 
         val subParams = LinearLayout.LayoutParams(-1, -2)
         subParams.topMargin = 5
+        subParams.bottomMargin = 12
         main.addView(subtitle, subParams)
 
         info = TextView(this).apply {
-            textSize = 15f
+            textSize = 14f
             setTextColor(white)
-            setPadding(16, 15, 16, 15)
+            setPadding(14, 10, 14, 10)
             setBackground(
                 roundedBackground(0xDD171020.toInt(), purple)
             )
         }
 
         val infoParams = LinearLayout.LayoutParams(-1, -2)
-        infoParams.topMargin = 18
+        infoParams.bottomMargin = 12
         main.addView(info, infoParams)
 
         refreshInfo()
 
-        // Buttons slightly higher than before
-        val spacer = View(this)
-        main.addView(
-            spacer,
-            LinearLayout.LayoutParams(1, 0, 0.65f)
-        )
-
         val buttonPanel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
         }
 
         addButton(buttonPanel, "REFRESH DEVICE INFO") {
@@ -215,14 +216,19 @@ class MainActivity : Activity() {
             textSize = 10f
             setTextColor(purple)
             gravity = Gravity.CENTER
-            setPadding(5, 12, 5, 3)
+            setPadding(5, 12, 5, 0)
         }
         main.addView(footer)
 
-        root.addView(
-            main,
-            FrameLayout.LayoutParams(-1, -1)
+        // Place the complete group in screen centre
+        val mainParams = FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.WRAP_CONTENT,
+            Gravity.CENTER
         )
+
+        screen.addView(main, mainParams)
+        root.addView(screen, FrameLayout.LayoutParams(-1, -1))
 
         setContentView(root)
     }
@@ -251,8 +257,8 @@ class MainActivity : Activity() {
             }
         }
 
-        val params = LinearLayout.LayoutParams(-1, 52)
-        params.topMargin = 7
+        val params = LinearLayout.LayoutParams(-1, 48)
+        params.topMargin = 5
         parent.addView(button, params)
     }
 
