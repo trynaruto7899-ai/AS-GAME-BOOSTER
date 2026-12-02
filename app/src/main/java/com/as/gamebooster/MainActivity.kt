@@ -1,3 +1,4 @@
+
 package com.`as`.gamebooster
 
 import android.app.Activity
@@ -136,14 +137,16 @@ class MainActivity : Activity() {
         }
         root.addView(overlay, FrameLayout.LayoutParams(-1, -1))
 
-        // Full-screen container
-        val screen = FrameLayout(this)
+        val scrollView = ScrollView(this).apply {
+            isFillViewport = true
+            clipToPadding = false
+            setPadding(0, 15, 0, 15)
+        }
 
-        // Complete feature group
         val main = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(18, 12, 18, 12)
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(20, 15, 20, 15)
         }
 
         val heading = TextView(this).apply {
@@ -153,6 +156,7 @@ class MainActivity : Activity() {
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
         }
+
         main.addView(heading)
 
         val subtitle = TextView(this).apply {
@@ -164,20 +168,20 @@ class MainActivity : Activity() {
 
         val subParams = LinearLayout.LayoutParams(-1, -2)
         subParams.topMargin = 5
-        subParams.bottomMargin = 12
+        subParams.bottomMargin = 15
         main.addView(subtitle, subParams)
 
         info = TextView(this).apply {
             textSize = 14f
             setTextColor(white)
-            setPadding(14, 10, 14, 10)
+            setPadding(14, 12, 14, 12)
             setBackground(
                 roundedBackground(0xDD171020.toInt(), purple)
             )
         }
 
         val infoParams = LinearLayout.LayoutParams(-1, -2)
-        infoParams.bottomMargin = 12
+        infoParams.bottomMargin = 15
         main.addView(info, infoParams)
 
         refreshInfo()
@@ -208,46 +212,72 @@ class MainActivity : Activity() {
             showBatteryInfo()
         }
 
-        main.addView(buttonPanel)
+        main.addView(
+            buttonPanel,
+            LinearLayout.LayoutParams(-1, -2)
+        )
 
         val footer = TextView(this).apply {
             text = "POWER YOUR GAMING EXPERIENCE"
             textSize = 10f
             setTextColor(purple)
             gravity = Gravity.CENTER
-            setPadding(5, 12, 5, 0)
+            setPadding(5, 18, 5, 5)
         }
+
         main.addView(footer)
 
-        // Place the complete group in screen centre
-        val mainParams = FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT,
-            FrameLayout.LayoutParams.WRAP_CONTENT,
-            Gravity.CENTER
+        scrollView.addView(
+            main,
+            ScrollView.LayoutParams(-1, -2)
         )
 
-        screen.addView(main, mainParams)
-        root.addView(screen, FrameLayout.LayoutParams(-1, -1))
+        root.addView(
+            scrollView,
+            FrameLayout.LayoutParams(-1, -1)
+        )
 
         setContentView(root)
     }
 
+    // CUSTOM TEXTVIEW BUTTON
     private fun addButton(
         parent: LinearLayout,
         label: String,
         action: () -> Unit
     ) {
-        val button = Button(this).apply {
+
+        val button = TextView(this).apply {
+
             text = label
-            textSize = 14f
-            setTextColor(white)
-            isAllCaps = false
+
+            textSize = 15f
+            setTextColor(Color.WHITE)
+
+            typeface = Typeface.create(
+                "sans-serif-medium",
+                Typeface.BOLD
+            )
+
+            gravity = Gravity.CENTER
+
+            // Allow complete text wrapping
+            setSingleLine(false)
+            maxLines = Int.MAX_VALUE
+            ellipsize = null
+
+            // Prevent text clipping
+            includeFontPadding = true
+            setPadding(12, 16, 12, 16)
+
+            // Custom purple button background
+            background = roundedBackground(
+                0xFF32104F.toInt(),
+                purple
+            )
+
             isClickable = true
             isFocusable = true
-
-            setBackground(
-                roundedBackground(0xFF32104F.toInt(), purple)
-            )
 
             elevation = 8f
 
@@ -256,8 +286,14 @@ class MainActivity : Activity() {
             }
         }
 
-        val params = LinearLayout.LayoutParams(-1, 48)
-        params.topMargin = 5
+        val params = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        )
+
+        params.topMargin = 8
+        params.bottomMargin = 8
+
         parent.addView(button, params)
     }
 
