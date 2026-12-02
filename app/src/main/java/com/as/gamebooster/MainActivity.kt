@@ -176,11 +176,11 @@ class MainActivity : Activity() {
 
         refreshInfo()
 
-        // Empty space pushes buttons towards bottom
+        // Buttons slightly higher than before
         val spacer = View(this)
         main.addView(
             spacer,
-            LinearLayout.LayoutParams(1, 0, 1f)
+            LinearLayout.LayoutParams(1, 0, 0.65f)
         )
 
         val buttonPanel = LinearLayout(this).apply {
