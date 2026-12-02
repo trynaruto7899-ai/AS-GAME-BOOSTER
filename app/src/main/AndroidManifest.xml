@@ -4,6 +4,8 @@
     <application
         android:allowBackup="false"
         android:label="AS GAME BOOSTER"
+        android:icon="@drawable/as_game_booster"
+        android:roundIcon="@drawable/as_game_booster"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.NoActionBar">
 
