@@ -29,7 +29,6 @@ class MainActivity : Activity() {
 
     private val purple = Color.rgb(170, 70, 255)
     private val white = Color.WHITE
-    private val dark = Color.rgb(12, 8, 20)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -39,15 +38,17 @@ class MainActivity : Activity() {
     private fun showIntro() {
         val root = FrameLayout(this)
 
-        val background = ImageView(this).apply {
+        val flameBackground = ImageView(this).apply {
             setImageResource(R.drawable.background_flame)
             scaleType = ImageView.ScaleType.CENTER_CROP
         }
-        root.addView(background, FrameLayout.LayoutParams(-1, -1))
+
+        root.addView(flameBackground, FrameLayout.LayoutParams(-1, -1))
 
         val overlay = View(this).apply {
             setBackgroundColor(0x99000000.toInt())
         }
+
         root.addView(overlay, FrameLayout.LayoutParams(-1, -1))
 
         val content = LinearLayout(this).apply {
@@ -61,10 +62,7 @@ class MainActivity : Activity() {
             alpha = 0f
         }
 
-        content.addView(
-            logo,
-            LinearLayout.LayoutParams(190, 190)
-        )
+        content.addView(logo, LinearLayout.LayoutParams(190, 190))
 
         val title = TextView(this).apply {
             text = "AS GAME BOOSTER"
@@ -76,9 +74,7 @@ class MainActivity : Activity() {
             alpha = 0f
         }
 
-        val titleParams = LinearLayout.LayoutParams(
-            -2, -2
-        )
+        val titleParams = LinearLayout.LayoutParams(-2, -2)
         titleParams.topMargin = 22
         content.addView(title, titleParams)
 
@@ -104,10 +100,7 @@ class MainActivity : Activity() {
         progressParams.topMargin = 35
         content.addView(progress, progressParams)
 
-        root.addView(
-            content,
-            FrameLayout.LayoutParams(-1, -1)
-        )
+        root.addView(content, FrameLayout.LayoutParams(-1, -1))
 
         setContentView(root)
 
@@ -116,18 +109,25 @@ class MainActivity : Activity() {
                 ObjectAnimator.ofFloat(logo, View.ALPHA, 0f, 1f),
                 ObjectAnimator.ofPropertyValuesHolder(
                     logo,
-                    PropertyValuesHolder.ofFloat(View.SCALE_X, 0.65f, 1f),
-                    PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.65f, 1f)
+                    PropertyValuesHolder.ofFloat(
+                        View.SCALE_X, 0.65f, 1f
+                    ),
+                    PropertyValuesHolder.ofFloat(
+                        View.SCALE_Y, 0.65f, 1f
+                    )
                 )
             )
             duration = 1000
             interpolator = DecelerateInterpolator()
         }
+
         logoAnimation.start()
 
         Handler(Looper.getMainLooper()).postDelayed({
-            title.animate().alpha(1f).setDuration(500).start()
-            subtitle.animate().alpha(1f).setDuration(700).start()
+            if (!isFinishing) {
+                title.animate().alpha(1f).setDuration(500).start()
+                subtitle.animate().alpha(1f).setDuration(700).start()
+            }
         }, 700)
 
         Handler(Looper.getMainLooper()).postDelayed({
@@ -140,15 +140,17 @@ class MainActivity : Activity() {
     private fun showDashboard() {
         val root = FrameLayout(this)
 
-        val background = ImageView(this).apply {
+        val flameBackground = ImageView(this).apply {
             setImageResource(R.drawable.background_flame)
             scaleType = ImageView.ScaleType.CENTER_CROP
         }
-        root.addView(background, FrameLayout.LayoutParams(-1, -1))
+
+        root.addView(flameBackground, FrameLayout.LayoutParams(-1, -1))
 
         val overlay = View(this).apply {
             setBackgroundColor(0xBB080510.toInt())
         }
+
         root.addView(overlay, FrameLayout.LayoutParams(-1, -1))
 
         val scroll = ScrollView(this)
@@ -165,6 +167,7 @@ class MainActivity : Activity() {
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
         }
+
         layout.addView(heading)
 
         val subheading = TextView(this).apply {
@@ -173,13 +176,16 @@ class MainActivity : Activity() {
             setTextColor(purple)
             gravity = Gravity.CENTER
         }
+
         layout.addView(subheading)
 
         val info = TextView(this).apply {
             textSize = 16f
             setTextColor(white)
             setPadding(18, 18, 18, 18)
-            background = roundedBackground(0xCC171020.toInt(), purple)
+            setBackground(
+                roundedBackground(0xCC171020.toInt(), purple)
+            )
         }
 
         val infoParams = LinearLayout.LayoutParams(-1, -2)
@@ -187,7 +193,9 @@ class MainActivity : Activity() {
         layout.addView(info, infoParams)
 
         fun refreshInfo() {
-            val manager = getSystemService(ACTIVITY_SERVICE) as ActivityManager
+            val manager = getSystemService(ACTIVITY_SERVICE)
+                    as ActivityManager
+
             val memory = ActivityManager.MemoryInfo()
             manager.getMemoryInfo(memory)
 
@@ -198,6 +206,7 @@ class MainActivity : Activity() {
                 null,
                 IntentFilter(Intent.ACTION_BATTERY_CHANGED)
             )
+
             val level = battery?.getIntExtra(
                 BatteryManager.EXTRA_LEVEL, -1
             ) ?: -1
@@ -221,10 +230,14 @@ class MainActivity : Activity() {
                 textSize = 15f
                 setTextColor(white)
                 isAllCaps = false
-                background = roundedBackground(
-                    0xFF32104F.toInt(), purple
+
+                setBackground(
+                    roundedBackground(0xFF32104F.toInt(), purple)
                 )
-                setOnClickListener { action() }
+
+                setOnClickListener {
+                    action()
+                }
             }
 
             val params = LinearLayout.LayoutParams(-1, 58)
@@ -240,6 +253,7 @@ class MainActivity : Activity() {
             val intent = packageManager.getLaunchIntentForPackage(
                 "com.dts.freefireth"
             )
+
             if (intent != null) {
                 startActivity(intent)
             } else {
@@ -260,10 +274,14 @@ class MainActivity : Activity() {
                 null,
                 IntentFilter(Intent.ACTION_BATTERY_CHANGED)
             )
+
             val level = batteryIntent?.getIntExtra(
                 BatteryManager.EXTRA_LEVEL, -1
             ) ?: -1
-            toast("Battery: ${if (level >= 0) "$level%" else "Unknown"}")
+
+            toast(
+                "Battery: ${if (level >= 0) "$level%" else "Unknown"}"
+            )
         }
 
         val footer = TextView(this).apply {
@@ -273,10 +291,15 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             setPadding(5, 30, 5, 15)
         }
+
         layout.addView(footer)
 
         scroll.addView(layout)
-        root.addView(scroll, FrameLayout.LayoutParams(-1, -1))
+
+        root.addView(
+            scroll,
+            FrameLayout.LayoutParams(-1, -1)
+        )
 
         setContentView(root)
     }
