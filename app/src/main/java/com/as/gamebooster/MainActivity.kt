@@ -3,297 +3,301 @@ package com.`as`.gamebooster
 
 import android.app.Activity
 import android.app.ActivityManager
-import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.BatteryManager
-import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.Gravity
 import android.view.View
+import android.view.animation.DecelerateInterpolator
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
-import android.widget.Toast
+import android.animation.ObjectAnimator
+import android.animation.AnimatorSet
+import android.animation.PropertyValuesHolder
 
 class MainActivity : Activity() {
 
-    private lateinit var deviceInfo: TextView
-
-    private fun dp(value: Int): Int {
-        return (value * resources.displayMetrics.density).toInt()
-    }
+    private val purple = Color.rgb(170, 70, 255)
+    private val white = Color.WHITE
+    private val dark = Color.rgb(12, 8, 20)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        showIntro()
+    }
 
-        window.statusBarColor = Color.BLACK
-        window.navigationBarColor = Color.BLACK
-
+    private fun showIntro() {
         val root = FrameLayout(this)
 
-        // Purple Flame Background
-        val background = ImageView(this)
-        background.setImageResource(R.drawable.background_flame)
-        background.scaleType = ImageView.ScaleType.CENTER_CROP
+        val background = ImageView(this).apply {
+            setImageResource(R.drawable.background_flame)
+            scaleType = ImageView.ScaleType.CENTER_CROP
+        }
+        root.addView(background, FrameLayout.LayoutParams(-1, -1))
+
+        val overlay = View(this).apply {
+            setBackgroundColor(0x99000000.toInt())
+        }
+        root.addView(overlay, FrameLayout.LayoutParams(-1, -1))
+
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+        }
+
+        val logo = ImageView(this).apply {
+            setImageResource(R.drawable.as_game_booster)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            alpha = 0f
+        }
+
+        content.addView(
+            logo,
+            LinearLayout.LayoutParams(190, 190)
+        )
+
+        val title = TextView(this).apply {
+            text = "AS GAME BOOSTER"
+            textSize = 27f
+            setTextColor(white)
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            letterSpacing = 0.08f
+            alpha = 0f
+        }
+
+        val titleParams = LinearLayout.LayoutParams(
+            -2, -2
+        )
+        titleParams.topMargin = 22
+        content.addView(title, titleParams)
+
+        val subtitle = TextView(this).apply {
+            text = "NEON GAMING EXPERIENCE"
+            textSize = 12f
+            setTextColor(purple)
+            gravity = Gravity.CENTER
+            letterSpacing = 0.15f
+            alpha = 0f
+        }
+
+        val subParams = LinearLayout.LayoutParams(-2, -2)
+        subParams.topMargin = 12
+        content.addView(subtitle, subParams)
+
+        val progress = ProgressBar(this).apply {
+            isIndeterminate = true
+            indeterminateDrawable.setTint(purple)
+        }
+
+        val progressParams = LinearLayout.LayoutParams(55, 55)
+        progressParams.topMargin = 35
+        content.addView(progress, progressParams)
 
         root.addView(
-            background,
-            FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT
-            )
+            content,
+            FrameLayout.LayoutParams(-1, -1)
         )
-
-        // Dark overlay
-        val overlay = View(this)
-        overlay.setBackgroundColor(Color.argb(145, 0, 0, 0))
-
-        root.addView(
-            overlay,
-            FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT
-            )
-        )
-
-        val scroll = ScrollView(this)
-        scroll.isFillViewport = true
-
-        val layout = LinearLayout(this)
-        layout.orientation = LinearLayout.VERTICAL
-        layout.gravity = Gravity.CENTER_HORIZONTAL
-        layout.setPadding(dp(20), dp(28), dp(20), dp(30))
-
-        scroll.addView(layout)
-
-        root.addView(
-            scroll,
-            FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT
-            )
-        )
-
-        // App Title
-        val title = TextView(this)
-        title.text = "AS GAME BOOSTER"
-        title.textSize = 28f
-        title.setTextColor(Color.WHITE)
-        title.typeface = Typeface.DEFAULT_BOLD
-        title.gravity = Gravity.CENTER
-        title.setShadowLayer(dp(12).toFloat(), 0f, 0f, Color.MAGENTA)
-
-        layout.addView(
-            title,
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                dp(65)
-            )
-        )
-
-        val subtitle = TextView(this)
-        subtitle.text = "NEON GAMING EXPERIENCE"
-        subtitle.textSize = 12f
-        subtitle.setTextColor(Color.rgb(210, 140, 255))
-        subtitle.gravity = Gravity.CENTER
-
-        layout.addView(subtitle)
-
-        addSpace(layout, 25)
-
-        // Device Information Card
-        val infoCard = LinearLayout(this)
-        infoCard.orientation = LinearLayout.VERTICAL
-        infoCard.setPadding(dp(16), dp(16), dp(16), dp(16))
-        infoCard.background = roundedBackground(
-            Color.argb(190, 15, 5, 25),
-            Color.MAGENTA
-        )
-
-        val infoTitle = TextView(this)
-        infoTitle.text = "DEVICE INFORMATION"
-        infoTitle.textSize = 18f
-        infoTitle.typeface = Typeface.DEFAULT_BOLD
-        infoTitle.setTextColor(Color.WHITE)
-
-        infoCard.addView(infoTitle)
-
-        deviceInfo = TextView(this)
-        deviceInfo.textSize = 15f
-        deviceInfo.setTextColor(Color.WHITE)
-        deviceInfo.setPadding(0, dp(15), 0, 0)
-
-        infoCard.addView(deviceInfo)
-
-        layout.addView(
-            infoCard,
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-        )
-
-        addSpace(layout, 25)
-
-        // Gaming Buttons
-        addButton(layout, "REFRESH DEVICE INFO") {
-            updateDeviceInfo()
-            showMessage("Device information refreshed")
-        }
-
-        addButton(layout, "GAME LAUNCHER") {
-            showMessage("Game Launcher selected")
-        }
-
-        addButton(layout, "GAMING MODE") {
-            showMessage("Gaming Mode selected")
-        }
-
-        addButton(layout, "FPS MONITOR") {
-            showMessage("FPS monitoring depends on device support")
-        }
-
-        addButton(layout, "BATTERY INFORMATION") {
-            showBatteryInfo()
-        }
-
-        addSpace(layout, 20)
-
-        val footer = TextView(this)
-        footer.text = "POWERED BY AS GAMING"
-        footer.textSize = 12f
-        footer.setTextColor(Color.LTGRAY)
-        footer.gravity = Gravity.CENTER
-
-        layout.addView(footer)
 
         setContentView(root)
 
-        updateDeviceInfo()
+        val logoAnimation = AnimatorSet().apply {
+            playTogether(
+                ObjectAnimator.ofFloat(logo, View.ALPHA, 0f, 1f),
+                ObjectAnimator.ofPropertyValuesHolder(
+                    logo,
+                    PropertyValuesHolder.ofFloat(View.SCALE_X, 0.65f, 1f),
+                    PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.65f, 1f)
+                )
+            )
+            duration = 1000
+            interpolator = DecelerateInterpolator()
+        }
+        logoAnimation.start()
+
+        Handler(Looper.getMainLooper()).postDelayed({
+            title.animate().alpha(1f).setDuration(500).start()
+            subtitle.animate().alpha(1f).setDuration(700).start()
+        }, 700)
+
+        Handler(Looper.getMainLooper()).postDelayed({
+            if (!isFinishing) {
+                showDashboard()
+            }
+        }, 3000)
+    }
+
+    private fun showDashboard() {
+        val root = FrameLayout(this)
+
+        val background = ImageView(this).apply {
+            setImageResource(R.drawable.background_flame)
+            scaleType = ImageView.ScaleType.CENTER_CROP
+        }
+        root.addView(background, FrameLayout.LayoutParams(-1, -1))
+
+        val overlay = View(this).apply {
+            setBackgroundColor(0xBB080510.toInt())
+        }
+        root.addView(overlay, FrameLayout.LayoutParams(-1, -1))
+
+        val scroll = ScrollView(this)
+
+        val layout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(20, 35, 20, 25)
+        }
+
+        val heading = TextView(this).apply {
+            text = "AS GAME BOOSTER"
+            textSize = 27f
+            setTextColor(white)
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+        }
+        layout.addView(heading)
+
+        val subheading = TextView(this).apply {
+            text = "NEON GAMING EXPERIENCE"
+            textSize = 12f
+            setTextColor(purple)
+            gravity = Gravity.CENTER
+        }
+        layout.addView(subheading)
+
+        val info = TextView(this).apply {
+            textSize = 16f
+            setTextColor(white)
+            setPadding(18, 18, 18, 18)
+            background = roundedBackground(0xCC171020.toInt(), purple)
+        }
+
+        val infoParams = LinearLayout.LayoutParams(-1, -2)
+        infoParams.topMargin = 30
+        layout.addView(info, infoParams)
+
+        fun refreshInfo() {
+            val manager = getSystemService(ACTIVITY_SERVICE) as ActivityManager
+            val memory = ActivityManager.MemoryInfo()
+            manager.getMemoryInfo(memory)
+
+            val totalRam = memory.totalMem / (1024 * 1024)
+            val freeRam = memory.availMem / (1024 * 1024)
+
+            val battery = registerReceiver(
+                null,
+                IntentFilter(Intent.ACTION_BATTERY_CHANGED)
+            )
+            val level = battery?.getIntExtra(
+                BatteryManager.EXTRA_LEVEL, -1
+            ) ?: -1
+
+            info.text = """
+                DEVICE INFORMATION
+
+                Model: ${android.os.Build.MODEL}
+                Android: ${android.os.Build.VERSION.RELEASE}
+                Total RAM: ${totalRam} MB
+                Available RAM: ${freeRam} MB
+                Battery: ${if (level >= 0) "$level%" else "Unknown"}
+            """.trimIndent()
+        }
+
+        refreshInfo()
+
+        fun addButton(label: String, action: () -> Unit) {
+            val button = Button(this).apply {
+                text = label
+                textSize = 15f
+                setTextColor(white)
+                isAllCaps = false
+                background = roundedBackground(
+                    0xFF32104F.toInt(), purple
+                )
+                setOnClickListener { action() }
+            }
+
+            val params = LinearLayout.LayoutParams(-1, 58)
+            params.topMargin = 14
+            layout.addView(button, params)
+        }
+
+        addButton("REFRESH DEVICE INFO") {
+            refreshInfo()
+        }
+
+        addButton("GAME LAUNCHER") {
+            val intent = packageManager.getLaunchIntentForPackage(
+                "com.dts.freefireth"
+            )
+            if (intent != null) {
+                startActivity(intent)
+            } else {
+                toast("Free Fire is not installed")
+            }
+        }
+
+        addButton("GAMING MODE") {
+            toast("Gaming Mode is a demo feature")
+        }
+
+        addButton("FPS MONITOR") {
+            toast("FPS Monitor is not active yet")
+        }
+
+        addButton("BATTERY INFORMATION") {
+            val batteryIntent = registerReceiver(
+                null,
+                IntentFilter(Intent.ACTION_BATTERY_CHANGED)
+            )
+            val level = batteryIntent?.getIntExtra(
+                BatteryManager.EXTRA_LEVEL, -1
+            ) ?: -1
+            toast("Battery: ${if (level >= 0) "$level%" else "Unknown"}")
+        }
+
+        val footer = TextView(this).apply {
+            text = "POWER YOUR GAMING EXPERIENCE"
+            textSize = 11f
+            setTextColor(purple)
+            gravity = Gravity.CENTER
+            setPadding(5, 30, 5, 15)
+        }
+        layout.addView(footer)
+
+        scroll.addView(layout)
+        root.addView(scroll, FrameLayout.LayoutParams(-1, -1))
+
+        setContentView(root)
     }
 
     private fun roundedBackground(
         color: Int,
-        borderColor: Int
+        strokeColor: Int
     ): GradientDrawable {
         return GradientDrawable().apply {
             setColor(color)
-            cornerRadius = dp(18).toFloat()
-            setStroke(dp(2), borderColor)
+            cornerRadius = 22f
+            setStroke(2, strokeColor)
         }
     }
 
-    private fun addSpace(
-        layout: LinearLayout,
-        height: Int
-    ) {
-        val space = View(this)
-        layout.addView(
-            space,
-            LinearLayout.LayoutParams(
-                1,
-                dp(height)
-            )
-        )
-    }
-
-    private fun addButton(
-        layout: LinearLayout,
-        text: String,
-        action: () -> Unit
-    ) {
-        val button = Button(this)
-        button.text = text
-        button.textSize = 14f
-        button.typeface = Typeface.DEFAULT_BOLD
-        button.setTextColor(Color.WHITE)
-        button.isAllCaps = false
-        button.background = roundedBackground(
-            Color.argb(220, 35, 5, 55),
-            Color.rgb(190, 40, 255)
-        )
-
-        button.setOnClickListener {
-            action()
-        }
-
-        val params = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            dp(58)
-        )
-        params.setMargins(0, dp(7), 0, dp(7))
-
-        layout.addView(button, params)
-    }
-
-    private fun updateDeviceInfo() {
-        val manager = getSystemService(
-            Context.ACTIVITY_SERVICE
-        ) as ActivityManager
-
-        val memory = ActivityManager.MemoryInfo()
-        manager.getMemoryInfo(memory)
-
-        val totalRam = memory.totalMem / (1024 * 1024)
-        val availableRam = memory.availMem / (1024 * 1024)
-
-        val batteryIntent = registerReceiver(
-            null,
-            IntentFilterCompat.batteryFilter()
-        )
-
-        val batteryLevel = batteryIntent?.getIntExtra(
-            BatteryManager.EXTRA_LEVEL,
-            -1
-        ) ?: -1
-
-        val batteryText = if (batteryLevel >= 0) {
-            "$batteryLevel%"
-        } else {
-            "Unavailable"
-        }
-
-        deviceInfo.text =
-            "Device: ${Build.MODEL}\n\n" +
-            "Android: ${Build.VERSION.RELEASE}\n\n" +
-            "Total RAM: ${totalRam} MB\n\n" +
-            "Available RAM: ${availableRam} MB\n\n" +
-            "Battery: $batteryText"
-    }
-
-    private fun showBatteryInfo() {
-        val intent = registerReceiver(
-            null,
-            IntentFilterCompat.batteryFilter()
-        )
-
-        val level = intent?.getIntExtra(
-            BatteryManager.EXTRA_LEVEL,
-            -1
-        ) ?: -1
-
-        showMessage("Battery level: ${if (level >= 0) "$level%" else "Unavailable"}")
-    }
-
-    private fun showMessage(message: String) {
-        Toast.makeText(
+    private fun toast(message: String) {
+        android.widget.Toast.makeText(
             this,
             message,
-            Toast.LENGTH_SHORT
+            android.widget.Toast.LENGTH_SHORT
         ).show()
-    }
-}
-
-private object IntentFilterCompat {
-    fun batteryFilter(): android.content.IntentFilter {
-        return android.content.IntentFilter(
-            Intent.ACTION_BATTERY_CHANGED
-        )
     }
 }
