@@ -228,9 +228,12 @@ class MainActivity : Activity() {
         main.addView(footer)
 
         scrollView.addView(
-            main,
-            ScrollView.LayoutParams(-1, -2)
-        )
+    main,
+    LinearLayout.LayoutParams(
+        LinearLayout.LayoutParams.MATCH_PARENT,
+        LinearLayout.LayoutParams.WRAP_CONTENT
+    )
+)
 
         root.addView(
             scrollView,
