@@ -1,4 +1,3 @@
-
 package com.`as`.gamebooster
 
 import android.app.Activity
